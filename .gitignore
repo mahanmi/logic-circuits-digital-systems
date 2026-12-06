@@ -1,0 +1,54 @@
+# Vivado
+*.runs/
+*.cache/
+*.sim/
+*.ip_user_files/
+*.hw/
+*.gen/
+*.srcs/
+*.jou
+*.log
+*.wdb
+*.bit
+*.bin
+*.dcp
+.Xil/
+# Vivado project files regenerate from sources
+*.xpr
+
+# Quartus
+db/
+incremental_db/
+output_files/
+*.qws
+
+# ModelSim / Questa
+work/
+transcript
+vsim.wdb
+*.mpf
+
+# Cadence / Synopsys
+*.vcd
+*.fsdb
+xrun.history
+xcelium.d/
+INCA_libs/
+csrc/
+simv*
+ucli.key
+*.vpd
+DVEfiles/
+
+# Compiled binaries and objects
+*.o
+*.out
+*.elf
+*.vvp
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
