@@ -17,25 +17,24 @@ An introduction to combinational and sequential logic design, with a hands-on la
 
 | Folder | Goal |
 |---|---|
-| [ex3-basic-logic](ex3-basic-logic/) | First Verilog exercises on the board: adders, a priority encoder, and a few bonus items (small multiplier, mini ALU). |
+| [ex3-basic-logic](ex3-basic-logic/) | First Verilog exercises on the board: gate circuit, logic function, adders, multiplexer logic, priority encoder, plus bonus items. |
 | [ex4-combinational-design](ex4-combinational-design/) | Combinational designs: hex-to-7-segment decoding, ripple-carry adders, signed add/subtract, and Hamming-code encode/decode with error injection. |
 | [ex7-clocking-and-led-patterns](ex7-clocking-and-led-patterns/) | Sequential logic with LEDs: clock division, a speed-adjustable LED pattern, and a reaction-style mini game. |
 | [ex8-seven-segment-display](ex8-seven-segment-display/) | Driving a 4-digit multiplexed 7-segment display: static digits, scrolling text, and a loadable up/down counter. |
-| [project-fsm-pattern-detector](project-fsm-pattern-detector/) | A small shift-register-based serial pattern detector. |
 
-`constraints/` holds the Vivado XDC pin files shared by the exercises.
+`constraints/` holds the Vivado XDC pin files shared by the exercises. [docs/course-map.md](docs/course-map.md) maps every lab-manual experiment to the code here (including the ones with no code).
 
 ## Tools and technologies
 
 - Verilog HDL
 - Xilinx Vivado (XDC pin/IO constraints)
-- Xilinx Zynq-7000 FPGA lab board with an extension board (DIP switches, push buttons, LEDs, 4-digit 7-segment display)
-- Icarus Verilog, used only for the syntax check described below
+- Xilinx Zynq-7000 lab board (AXPZ7010, 50 MHz PL clock) with an extension board (DIP switches, push buttons, LEDs, 4-digit 7-segment display)
+- Icarus Verilog (simulation of the testbenches in `tb/`)
 
 ## Status
 
-Designs target the lab board (pin constraints are in `constraints/`). This repository does not contain testbenches or simulation results. As a sanity check, I ran `iverilog -g2012` on every file individually: all parse except `ex3-basic-logic/src/fourth.v`, `ex3-basic-logic/src/pointy.v` and `ex3-basic-logic/src/bonus/4bit-m.v`, which are unfinished (see the exercise README). Parsing is not functional verification.
+Each exercise folder has a `docs/manual-map.md` that links every code file to the lab-manual part it belongs to and lists deviations. Files in `src/` are my original work, with one exception noted in `ex3-basic-logic`. Files in `src/completed/` (and the matching `tb/` testbenches, `constraints/clock.xdc`) were **added later while preparing this repository** to cover manual parts that had no working code; they are marked as such in their headers. The added code is simulated with Icarus Verilog (`iverilog -g2012`) only; nothing has been re-synthesised or run on a board for this repository. Three original files (`ex3-basic-logic/src/fourth.v`, `pointy.v`, `bonus/4bit-m.v`) do not parse.
 
 ## Note
 
-This repository contains only my own work. Lab manuals, slides and other course materials are not included.
+This repository contains only my own coursework and the clearly marked additions above. Lab manuals, slides and other course materials are not included.
