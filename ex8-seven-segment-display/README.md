@@ -14,11 +14,13 @@ Each original file defines its own `top_module` (use one at a time) and reuses t
 | `src/fourth.v` | Moves the active digit position every second with a constant 4 |
 | `src/fifth.v` | Student ID scrolling across a 4-digit window, one step per second, via the `Char_raghami` multiplexer module |
 | `src/sixth.v` | 4-digit decimal counter: `Push_button[0]` loads the 8-bit DIP value, `Push_button[1]` pauses/changes direction |
+| `src/completed/moving_digit.v` | Added later: the ID's last digit rotates across the four displays (manual part 3.4) |
 | `src/completed/timer.v` | Added later: minutes / tens of seconds / seconds / tenths timer built from `clocking_wizard`, `counter` and `seg_mux` as the manual describes (needs `src/completed/Hex_to_7_seg.v`) |
 
 ## Build / simulate
 ```
 cd tb
 iverilog -g2012 -o out ../src/completed/*.v tb_timer.v && vvp out
+iverilog -g2012 -o out ../src/completed/Hex_to_7_seg.v ../src/completed/moving_digit.v tb_moving_digit.v && vvp out
 ```
-For the board, use `timer_top` with the XDC files above. Only the completed timer is simulated; nothing was run on a board for this repository.
+For the board, use `timer_top` with the XDC files above. Only the added timer and moving digit are simulated; nothing was run on a board for this repository.

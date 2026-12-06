@@ -33,7 +33,7 @@ An introduction to combinational and sequential logic design, with a hands-on la
 
 ## Status
 
-Each exercise folder has a `docs/manual-map.md` that links every code file to the lab-manual part it belongs to and lists deviations. Files in `src/` are my original work, with one exception noted in `ex3-basic-logic`. Files in `src/completed/` (and the matching `tb/` testbenches, `constraints/clock.xdc`) were **added later while preparing this repository** to cover manual parts that had no working code; they are marked as such in their headers. The added code is simulated with Icarus Verilog (`iverilog -g2012`) only; nothing has been re-synthesised or run on a board for this repository. Three original files (`ex3-basic-logic/src/fourth.v`, `pointy.v`, `bonus/4bit-m.v`) do not parse.
+Each exercise folder has a `docs/manual-map.md` that links every code file to the lab-manual part it belongs to and lists deviations. Files in `src/` are my original work, with one exception noted in `ex3-basic-logic`. Files in `src/completed/` (and the matching `tb/` testbenches, `constraints/clock.xdc`) were **added later while preparing this repository** to cover manual parts that had no working code; they are marked as such in their headers. The added code is simulated with Icarus Verilog (`iverilog -g2012`) only; nothing has been re-synthesised or run on a board for this repository.
 
 ## Note
 

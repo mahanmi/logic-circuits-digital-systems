@@ -5,7 +5,7 @@
 **Pins.** `constraints/constraint.xdc` (`button[3:0]`, `LED[4:0]`). The bonus files use the DIP-switch / 7-segment ports of `constraints/constraint_extended.xdc`.
 
 ## Layout
-- `src/` – my original files (`first.v` was an empty skeleton and was completed later).
+- `src/` – my original files (unfinished ones that did not parse were removed) (`first.v` was an empty skeleton and was completed later).
 - `src/completed/` – files added later for manual parts that had no working code. Not part of the original coursework.
 - `tb/tb_ex3.v` – exhaustive self-checking test for `first.v` and the completed files.
 - `docs/manual-map.md` – manual part ↔ code.
@@ -15,11 +15,8 @@
 |---|---|---|
 | `src/first.v` | `aval`: `LED[1] = (b0 | b1) ^ (b2 & b3)`, `LED[0] = b2 & b3` | Completed later, tested |
 | `src/second.v` | Full adder from two `half_adder` modules; sum on `led[0]`/`led[1]`, carry on `led[3]` | Parses |
-| `src/fourth.v` | `chahar`: a 3-input function on `led[3:0]` | Does not parse (`assign wire`); superseded by `completed/mux_function.v` |
 | `src/fifth.v` | `panj`: 4-input priority encoder with a 2-bit code | Parses; superseded by `completed/priority_encoder.v` |
-| `src/pointy.v` | Unfinished (`else if()` has no condition) | Does not parse |
 | `src/bonus/2bit-m.v` | 2-bit × 2-bit multiplier, product in hex on digit 0 | Parses |
-| `src/bonus/4bit-m.v` | Attempt at a repeated-addition multiplier | Does not parse |
 | `src/bonus/ALU.v` | Small ALU (add / OR / AND) on two 2-bit operands, result in hex | Parses |
 | `src/completed/sop_function.v` | f = Σ(0,2,4,5,8,10,12,13) | Added later, tested |
 | `src/completed/mux_function.v` | F = CAB + C(A+B) with `?:` only | Added later, tested |
