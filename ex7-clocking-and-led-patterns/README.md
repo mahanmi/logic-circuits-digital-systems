@@ -1,24 +1,28 @@
 # EX7 – Clock division and LED patterns
 
-**Goal.** Practise clocked (sequential) Verilog on the board: dividing the input clock, running LED patterns, and responding to push buttons.
+**Goal.** Practise clocked Verilog on the board (50 MHz PL clock): blink an LED, run an LED pattern with speed buttons, divide the clock, and build a small FSM game. Corresponds to experiment 6 of the lab manual; see [docs/manual-map.md](docs/manual-map.md) for the part-by-part mapping.
 
-**Pins.** `constraints/constraint.xdc` maps `button[3:0]` and `LED[4:0]`. It has no clock pin, so the clock constraint is not part of this repository. The board's clock frequency is not recorded in the files.
+**Pins.** `constraints/constraint.xdc` (`button[3:0]`, `LED[4:0]`) and `constraints/clock.xdc` (clock on U18).
 
-## What is here (`src/`)
+## Layout
+- `src/` – my original files.
+- `src/completed/` – corrected / missing parts added later to match the manual (not part of the original coursework): `LEDBlinkPL.v`, `LED_flow.v`, `freq_converter.v`, `miniGame.v` (+ `mini_game_top`).
+- `tb/tb_ex7.v` – self-checking test of the completed files.
 
+## Original files
 | File | Design |
 |---|---|
-| `1st.v` | Toggles one LED on every rising clock edge. |
-| `2nd.v` | A counter that toggles an LED every time it reaches 10 – a simple divide-and-blink. |
-| `freq_converter.v` | Clock divider: the 2-bit `mode` selects one of four toggle thresholds (12,500,000 / 8,333,333 / 6,250,000 / 5,000,000 cycles). |
-| `3rd.v` | 5-LED fill-and-empty bar pattern that advances on a counter. A `speed` register, changed with the buttons, selects the step threshold; `button[0]` resets it. |
-| `mini.v` | Mini game: `frequency_converter` (same idea as `freq_converter.v`, parameters named 4/6/8/10 Hz) plus `minigame`. A single LED sweeps across five LEDs; pressing the button while the centre LED is lit raises the level (`mode`), a miss resets to level 0, and clearing the last level lights all LEDs. |
-| `minigame.v` | A standalone version of the game module with an explicit state register and a separate button-handling block. |
+| `1st.v` | Toggles an LED on every clock edge |
+| `2nd.v` | Counter that toggles an LED at 10 (the simulation-sized version of the 2-second blink) |
+| `3rd.v` | 5-LED pattern with speed buttons; pattern is mirrored vs. the manual and the `frequency` register is 1 bit wide – see the mapping document |
+| `freq_converter.v` | Clock divider with four modes; thresholds are for a 100 MHz clock, not 50 MHz |
+| `mini.v` | `frequency_converter` plus `minigame`: sweep a LED, press while the centre LED is lit to raise the level |
 
-## Build / run
-Standalone Vivado modules. Add a clock pin constraint for your board before implementing. No testbenches are included.
+`minigame.v` (an earlier variant of the game) was removed because `mini.v` is the more correct of the two; the reasons are in the mapping document.
 
-## Open questions
-- `3rd.v` declares `frequency` as a single bit while assigning large values to it, so the speed thresholds look truncated. Is this the version that ran on the board?
-- Which of `mini.v` / `minigame.v` is the final version?
-- Is the clock frequency worth documenting here?
+## Build / simulate
+```
+cd tb
+iverilog -g2012 -o out ../src/completed/*.v tb_ex7.v && vvp out
+```
+For the board, use `mini_game_top` (or `LED_flow`, `LEDBlinkPL`) as the top module with the XDC files above. Nothing was run on a board for this repository.
