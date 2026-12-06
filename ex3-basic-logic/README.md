@@ -1,26 +1,33 @@
 # EX3 – Basic logic on the FPGA board
 
-**Goal.** First Verilog exercises on the lab board: build small combinational circuits from the on-board push buttons (active-low, so the code inverts them) and show results on LEDs or the 7-segment display.
+**Goal.** First Verilog designs on the lab board: small combinational circuits driven by the four push buttons (they read 0 when pressed) with results on the LEDs. Corresponds to experiment 3 of the lab manual; see [docs/manual-map.md](docs/manual-map.md) for the part-by-part mapping.
 
-**Pins.** `constraints/constraint.xdc` maps `button[3:0]` and `LED[4:0]`. The bonus files use the DIP-switch / 7-segment ports from `constraints/constraint_extended.xdc`.
+**Pins.** `constraints/constraint.xdc` (`button[3:0]`, `LED[4:0]`). The bonus files use the DIP-switch / 7-segment ports of `constraints/constraint_extended.xdc`.
 
-## What is here (`src/`)
+## Layout
+- `src/` – my original files (`first.v` was an empty skeleton and was completed later).
+- `src/completed/` – files added later for manual parts that had no working code. Not part of the original coursework.
+- `tb/tb_ex3.v` – exhaustive self-checking test for `first.v` and the completed files.
+- `docs/manual-map.md` – manual part ↔ code.
 
+## Files
 | File | What it does | Status |
 |---|---|---|
-| `first.v` | Module `aval`: port list and a few `reg` declarations only. | Empty skeleton |
-| `second.v` | Full adder built from two `half_adder` instances; inputs from buttons 0–2, sum on `led[0]`/`led[1]`, carry on `led[3]`. | Parses |
-| `fourth.v` | Module `chahar`: a 3-input function (`f = c ? (a ? b : 0) : (a ? 0 : ~b)`) driven to `led[3:0]`. | Does not parse (`assign wire` syntax) |
-| `fifth.v` | Module `panj`: 4-input priority encoder (button 3 highest) producing a 2-bit code on `led[1:0]`. | Parses |
-| `pointy.v` | Module `pointy`: started a 4-bit output driven by conditions on the buttons. | Unfinished (`else if()` has no condition) |
-| `bonus/2bit-m.v` | 2-bit × 2-bit multiplier (case tables) with the product shown in hex on digit 0. | Parses |
-| `bonus/4bit-m.v` | Attempt at a 4-bit multiplier by repeated addition. | Does not parse |
-| `bonus/ALU.v` | Mini ALU on two 2-bit operands (`Dip[7:6]`, `Dip[5:4]`): add, OR, AND selected by `Dip[3:0]`; other codes show `E`. Result in hex on digit 0. | Parses |
+| `src/first.v` | `aval`: `LED[1] = (b0 | b1) ^ (b2 & b3)`, `LED[0] = b2 & b3` | Completed later, tested |
+| `src/second.v` | Full adder from two `half_adder` modules; sum on `led[0]`/`led[1]`, carry on `led[3]` | Parses |
+| `src/fourth.v` | `chahar`: a 3-input function on `led[3:0]` | Does not parse (`assign wire`); superseded by `completed/mux_function.v` |
+| `src/fifth.v` | `panj`: 4-input priority encoder with a 2-bit code | Parses; superseded by `completed/priority_encoder.v` |
+| `src/pointy.v` | Unfinished (`else if()` has no condition) | Does not parse |
+| `src/bonus/2bit-m.v` | 2-bit × 2-bit multiplier, product in hex on digit 0 | Parses |
+| `src/bonus/4bit-m.v` | Attempt at a repeated-addition multiplier | Does not parse |
+| `src/bonus/ALU.v` | Small ALU (add / OR / AND) on two 2-bit operands, result in hex | Parses |
+| `src/completed/sop_function.v` | f = Σ(0,2,4,5,8,10,12,13) | Added later, tested |
+| `src/completed/mux_function.v` | F = CAB + C(A+B) with `?:` only | Added later, tested |
+| `src/completed/priority_encoder.v` | Largest pressed key (1–4) on 3 LEDs | Added later, tested |
 
-There is no `third.v` in this exercise.
-
-## Build / run
-Add a file and the matching XDC to a Vivado project (each file is a standalone top module). Synthesis and board runs were not re-done for this repository.
-
-## Open questions
-- Should the unfinished files (`first.v`, `fourth.v`, `pointy.v`, `bonus/4bit-m.v`) stay in the repo?
+## Build / simulate
+```
+cd tb
+iverilog -g2012 -o out ../src/first.v ../src/completed/*.v tb_ex3.v && vvp out
+```
+For the board, add one file and `constraints/constraint.xdc` to a Vivado project. Nothing here was re-synthesised for this repository.
