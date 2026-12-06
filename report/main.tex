@@ -75,7 +75,7 @@
 
 The lab ran alongside the lecture course. It started with breadboard work on TTL integrated circuits (gates, encoders/decoders, flip-flops) and moved to describing the same ideas in Verilog and running them on an FPGA board. This report follows that path experiment by experiment. The code lives in the repository \url{https://github.com/mahanmi/logic-circuits-digital-systems}; the descriptions of the lab tasks are paraphrased from the lab manual, which is not included in the repository.
 
-\textbf{Numbering.} The manual used for this report is the 1405 edition, which numbers the experiments 1--10. My code folders follow my own numbering, which matches the manual for experiments 3 and 4 and is one lower from experiment 6 on (folder \code{EX7} = manual experiment 6, \code{EX8} = experiment 7). The report uses the manual's numbers and names the folder in each section.
+\textbf{Numbering.} The manual used for this report is the 1405 edition, which numbers the experiments 1--10. My code folders follow my own numbering, which matches the manual for experiments 3 and 4 and is one lower from experiment 6 on (folder \code{EX7} = manual experiment 6, \code{EX8} = experiment 7). The report uses the manual's numbers and names the folder in each section. The final project follows a separate project manual (1403 edition, ``experiment 10'': BRAM for sequence detection and PS--PL connection).
 
 \begin{center}
 \small
@@ -90,18 +90,19 @@ Exp. & Platform & Folder & Topic & Period\textsuperscript{*} \\
 5 & Breadboard & -- & Latches, flip-flops, counters, shift register & -- \\
 6 & FPGA & ex7-clocking-and-led-patterns & Clock division, LED patterns, mini game FSM & Dec 2024 \\
 7 & FPGA & ex8-seven-segment-display & Multiplexed 4-digit 7-segment display, ID display, timer & Dec 2024 \\
-8--10 & Zynq, HDMI & -- & Hardware--software co-design, BRAM, HDMI (the last two optional) & not covered \\
+Project & Zynq PS+PL & final-project-bram-ps-pl & Hardware--software co-design: PS and PL exchange data through a block RAM (LED blink, sequence detector, message transfer) & Feb 2025 \\
+8, 10 & Zynq, HDMI & -- & Counting a pattern in 64 random bits (PS+PL); HDMI image processing (optional) & not covered \\
 \bottomrule
 \end{tabularx}
 \end{center}
 {\footnotesize \textsuperscript{*}Approximate, taken from the modification dates of my source files; the breadboard labs left no files.}
 
-The path in one sentence: from single gates, to combinational blocks (adders, encoders, error-correcting codes) first on a breadboard and then in Verilog, to storage elements and counters, and finally to clocked designs that drive real peripherals (LEDs and a multiplexed display).
+The path in one sentence: from single gates, to combinational blocks (adders, encoders, error-correcting codes) first on a breadboard and then in Verilog, to storage elements and counters, to clocked designs that drive real peripherals (LEDs and a multiplexed display), and finally to a small system on the Zynq in which the processor and the FPGA fabric talk to each other through a block RAM.
 
 \section{Tools and Setup}
 \begin{itemize}
   \item \textbf{Breadboard labs:} 5~V supply, multimeter, function generator and oscilloscope; ICs 7404, 7408, 7432, 7400, 7486, 7448/74LS48, 74LS74, 74LS164, 74LS148, 74LS161 as the lab text requires; 220~$\Omega$ resistors with LEDs; a 4-bit full-adder module and a keyboard module. The pre-lab circuits were simulated in Proteus.
-  \item \textbf{FPGA labs:} Zynq-7000 lab board (AXPZ7010) with an extension board (8 DIP switches, 2 push buttons, 10 LEDs, a 4-digit 7-segment display), 50~MHz clock on the programmable-logic side (pin U18). Push buttons read 0 when pressed. Verilog, Xilinx Vivado (the manual lists version 2019.1); pin files are in \code{constraints/}.
+  \item \textbf{FPGA labs:} Zynq-7000 lab board (AXPZ7010) with an extension board (8 DIP switches, 2 push buttons, 10 LEDs, a 4-digit 7-segment display), 50~MHz clock on the programmable-logic side (pin U18). Push buttons read 0 when pressed. Verilog, Xilinx Vivado (the manual lists version 2019.1; the final project's logs confirm Vivado and SDK 2019.1); pin files are in \code{constraints/}. The final project used the Alinx Zynq-7010 board with the PS programmed from SDK and a serial console at 115200 baud.
   \item \textbf{Simulation of the code in this repository:} Icarus Verilog (\code{iverilog -g2012}). The testbenches were written while preparing the repository; no design here was re-synthesised or run on a board for the report.
 \end{itemize}
 
@@ -299,6 +300,86 @@ Part & Task & Code \\
 \inputminted[linenos]{verilog}{../ex8-seven-segment-display/src/completed/timer.v}
 \inputminted[linenos]{verilog}{../ex8-seven-segment-display/src/completed/moving_digit.v}
 
+
+\newpage
+\section{Part III -- Final Project: PS--PL Communication Through BRAM}
+Folder \code{final-project-bram-ps-pl}. Done in a team of two; developed and demonstrated in one lab session (the three bitstreams were generated on 6 February 2025) and handed in as three Vivado projects plus a short Persian write-up. This section re-states the task, documents the designs from the submitted files, and records what worked and what did not. The course-provided pieces (the \code{pl\_ps\_bram\_blink} and \code{pl\_ps\_bram\_interconnect} custom IPs, the PS driver code, the manual) are not part of the repository.
+
+\subsection{Goal and Tasks}
+\textbf{Goal.} Learn how the processing system (PS, the ARM cores) and the programmable logic (PL) of the Zynq exchange data through a block RAM (BRAM) that is shared between an AXI BRAM controller (PS side) and a custom IP (PL side).
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}c Y@{}}
+\toprule
+Part & Task (paraphrased) \\
+\midrule
+1 & Block design with the PS, an AXI BRAM controller and the provided \code{pl\_ps\_bram\_blink} IP, which reads a block of BRAM words written by the PS and exposes bit 0 as a port \code{led}. The PS writes 1000 words (a 1/0 pattern flipping every 100 words); the PL LED should blink. Then change the PS function so the blink period is 500~ms. \\
+2 & The PS sends 200 randomly chosen 10-bit sequences out of five given ones; a Verilog FSM reads the bit stream from the IP's \code{led} port, turns an LED on at the first sequence and off at the fifth. \\
+3 & With the provided \code{pl\_ps\_bram\_interconnect} IP, the PS stores the text ``Digital Systems Lab'' (one character per word); the PL reads it, writes it to a destination address and raises \code{write\_end}, which reaches the PS through an AXI GPIO. Complete the IP's read/write FSM and print the retrieved message on a serial console. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Common Architecture}
+All three projects share one structure (fabric clock \code{FCLK\_CLK0} = 50~MHz):
+\begin{itemize}
+  \item \code{processing\_system7} $\to$ AXI interconnect $\to$ two slaves: the custom IP's AXI register interface (length, start address, start, \dots) and the AXI BRAM controller.
+  \item The block RAM has two ports: port A is driven by the custom IP (PL side), port B by the BRAM controller (PS side). The PS therefore writes data through the controller and tells the IP, through its registers, how many words to read and where.
+  \item The IP's read FSM issues one address, waits a cycle (\code{DECOY}), latches the data (\code{READ\_RAM}) and moves to the next address (\code{ADDR\_FETCH}).
+\end{itemize}
+Implementation results from the Vivado reports (all three met timing at 50~MHz, worst setup slack 9.4--9.8~ns):
+\begin{center}
+\small
+\begin{tabular}{l c c c}
+\toprule
+ & Part 1 & Part 2 & Part 3 \\
+\midrule
+Slice LUTs & 1280 (7.3\%) & 1284 (7.3\%) & 1957 (11.1\%) \\
+Slice registers & 1618 (4.6\%) & 1629 (4.6\%) & 2371 (6.7\%) \\
+Block RAM tiles & 2 & 2 & 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Part 1 -- LED Blink}
+The PL LED is the IP's \code{led} port (pin V20). The PS fills 1000 words and starts the IP. The data path worked, but with the provided IP the LED could not be seen blinking: the read FSM spends about three clocks per word, so 100 words last roughly 6~$\mu$s at 50~MHz (my estimate from the FSM, not a measurement), which agrees with the lab observation that the data passed by too quickly to see.
+
+\code{blink.v} was my attempt to slow the output: it stores the 1000 bits and replays one bit per about 5~million clocks. It was not used in the final block design and, as written, cannot work (the replay counter \code{counter2} is never incremented and \code{counter} is driven from two \code{always} blocks). It is kept in the repository to document the attempt.
+
+\subsection{Part 2 -- Sequence Detector}
+\code{fsm.v}: a 10-bit shift register (new bit enters at the MSB), a synchronous active-high reset, and a \code{case} on the register. The four patterns \code{1010011111}, \code{1110001101}, \code{0100011001}, \code{1011001101} set \code{led}, the pattern \code{0100001101} clears it, and any other value sets \code{led\_debug}. The module is added to the block design as a module reference, its \code{in\_bit} fed by the IP's \code{led} output, \code{led} on pin V20, \code{led\_debug} on W19 and the reset on button T10.
+
+\inputminted[linenos]{verilog}{../final-project-bram-ps-pl/part2-sequence-detector/src/fsm.v}
+
+\textbf{Simulation.} \code{tb\_fsm.v} sends each pattern into the module. Sent LSB first, \code{led} ends on for sequences 1--4 and off for sequence 5, as the code describes; sent in the order the string is written (which is how the PS stores it) the match fails, because the shift register holds the pattern reversed. The pattern literals and the PS bit order therefore disagree.
+
+\textbf{PS side.} The submitted write-up reports that the PS-generated sequences were wrong while the rest worked. Reading \code{ps/helloworld.c} explains why (analysis, not re-run on the board):
+\begin{itemize}
+  \item the \code{switch} over \code{rand() \% 5} has no \code{break}, so every case falls through to the last: the data is always the fifth sequence;
+  \item the BRAM word index is taken from the byte offset (\code{i \% 10} with \code{i} stepping by 4), so only every other bit is sent: the stream is \code{0 0 0 0 1} repeated;
+  \item \code{srand(time(0))} has no real-time source on the bare-metal PS.
+\end{itemize}
+\inputminted[linenos,firstline=40,lastline=85]{c}{../final-project-bram-ps-pl/part2-sequence-detector/ps/helloworld.c}
+
+\subsection{Part 3 -- Message Retrieval}
+The provided IP's FSM (\code{IDLE}, \code{DECOY}, \code{READ\_RAM}, \code{WRITE\_RAM}, \code{ADDR\_FETCH}, \code{DONE}) had empty bodies for \code{READ\_RAM} and \code{WRITE\_RAM}. My change latches the low byte of the word read in \code{READ\_RAM} into an 8-bit register and drives it to the data output in \code{WRITE\_RAM}; because the PS stores one character per 32-bit word, a byte copy suffices (the manual describes gathering the bits in a shift register). The clear of \code{write\_end} in \code{IDLE} is commented out so that the flag stays high until the PS has read it.
+
+\inputminted{diff}{../final-project-bram-ps-pl/part3-message-retrieval/ip/ram_read_write.patch}
+
+Block design: PS, BRAM controller, \code{pl\_ps\_bram\_interconnect} and a 1-bit AXI GPIO input fed by \code{write\_end}. The GPIO interrupt output is disabled in the submitted block design, consistent with the submitted \code{helloworld.c}, which polls the GPIO input instead of using the interrupt variant of the template. The program writes the 19-character message at address 0, sets the destination to 1000, starts the transfer and, when \code{write\_end} is high, reads the 19 words back and prints them:
+
+\inputminted[linenos,firstline=95,lastline=127]{c}{../final-project-bram-ps-pl/part3-message-retrieval/ps/helloworld.c}
+
+\textbf{Result.} Worked: the message written by the PS was returned by the PL and printed on the console, and, in the words of the submitted write-up, it was the most interesting of the three parts.
+
+\subsection{Lessons from the Project}
+\begin{itemize}
+  \item A system spans several clock and abstraction levels: the PL can read a RAM in microseconds, while a human can only see events on a 100~ms scale, so a rate-adapting stage (or a PS-side delay) is needed to make behaviour visible.
+  \item Interface conventions need an explicit agreement: the detector's bit order, the PS array indexing (word index vs.\ byte offset) and the pattern literals must all use the same convention.
+  \item A missing \code{break} or a wrong index compiles without complaint; a small simulation of the PS data path would have caught both.
+\end{itemize}
+
 \section{Verification Summary}
 \begin{center}
 \small
@@ -312,10 +393,11 @@ Testbench & Covers & Result \\
 \code{ex7-clocking-and-led-patterns/tb/tb\_ex7.v} & 4 completed modules, shortened parameters & PASS \\
 \code{ex8-seven-segment-display/tb/tb\_timer.v} & timer incl.\ wrap, multiplexer & PASS \\
 \code{ex8-seven-segment-display/tb/tb\_moving\_digit.v} & both directions & PASS \\
+\code{final-project-bram-ps-pl/part2-sequence-detector/tb/tb\_fsm.v} & \code{fsm.v}, all five sequences, both bit orders & PASS (LSB-first order) \\
 \bottomrule
 \end{tabular}
 \end{center}
-All runs use Icarus Verilog. The remaining original files were checked by reading, not simulated, and nothing was synthesised or run on a board for this report.
+All runs use Icarus Verilog. The remaining original files were checked by reading, not simulated, and nothing was synthesised or run on a board for this report; the final project's hardware results come from the files and Vivado reports of the submitted projects.
 
 \section{Reflections}
 \begin{itemize}
@@ -324,7 +406,7 @@ All runs use Icarus Verilog. The remaining original files were checked by readin
   \item \textbf{One driver per signal, one block per register.} Several of my first versions assigned a register in two places; this simulates but does not synthesise.
   \item \textbf{Bit widths.} A one-bit \code{frequency} register silently truncated large constants.
   \item \textbf{The same ideas, twice.} Gates, the full adder (two half adders), counters and shift-register-based sequencing were first built from ICs and then re-described in Verilog; moving between the two views made the hardware meaning of the code concrete.
-  \item \textbf{Not covered.} Experiments 8--10 (hardware--software co-design on the Zynq, BRAM and HDMI) are not part of this work.
+  \item \textbf{Not covered.} Experiment 8 of the 1405 manual (counting a pattern in 64 random bits across PS and PL) and the optional HDMI experiment are not part of this work; the final project covers the BRAM-based PS--PL communication instead.
 \end{itemize}
 
 \end{document}

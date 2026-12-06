@@ -13,7 +13,7 @@ Board: Zynq-7000 lab board (AXPZ7010) with an extension board (DIP switches, pus
 | 6 | Synchronous sequential circuits and clock division: LED blink, LED flow with speed buttons, frequency converter, mini game | [ex7-clocking-and-led-patterns](../ex7-clocking-and-led-patterns/docs/manual-map.md) | Original code plus corrected versions in `src/completed` |
 | 7 | Multi-digit 7-segment controller: static and scrolling digits, student ID, timer | [ex8-seven-segment-display](../ex8-seven-segment-display/docs/manual-map.md) | Original code; timer and moving digit added later |
 | 8 | Hardware–software co-design on the Zynq (PS generates 64 random bits, PL counts the pattern 0111 and shows the count) | – | Not in this repo |
-| 9 (optional) | BRAM for sequence detection and PS↔PL connection | – | Not in this repo |
+| 9 (optional) / final project (1403: exp. 10) | BRAM for sequence detection and PS↔PL connection: LED blink, sequence detector, message retrieval | [final-project-bram-ps-pl](../final-project-bram-ps-pl/README.md) | Done as the course project; the PL/PS sources I wrote or changed are in the repo |
 | 10 (optional) | Image processing and display over HDMI | – | Not in this repo |
 
 Folder numbering (`ex7`, `ex8`) follows my Fall 2024 folders, which are one behind the 1405 manual from experiment 6 on.
