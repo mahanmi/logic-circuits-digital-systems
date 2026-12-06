@@ -17,10 +17,15 @@ An introduction to combinational and sequential logic design, with a hands-on la
 
 | Folder | Goal |
 |---|---|
+| [Exp. 1 – logic gates (ICs)](docs/ic-labs.md) | Breadboard lab with 7404/7408/7432/7486/7400: gate characteristics, truth tables, a NAND-only design. No code. |
+| [Exp. 2 – decoders and adder (ICs)](docs/ic-labs.md) | Breadboard lab: BCD-to-7-segment decoding with 74LS48 (blanking, 2-digit display) and a 4-bit full adder from gates. No code. |
 | [ex3-basic-logic](ex3-basic-logic/) | First Verilog exercises on the board: gate circuit, logic function, adders, multiplexer logic, priority encoder, plus bonus items. |
 | [ex4-combinational-design](ex4-combinational-design/) | Combinational designs: hex-to-7-segment decoding, ripple-carry adders, signed add/subtract, and Hamming-code encode/decode with error injection. |
+| [Exp. 5 – flip-flops and counters (ICs)](docs/ic-labs.md) | Breadboard lab: latches, edge-triggered flip-flop, 74LS161 counters, 74LS164 shift register with 74LS148 encoder. No code. |
 | [ex7-clocking-and-led-patterns](ex7-clocking-and-led-patterns/) | Sequential logic with LEDs: clock division, a speed-adjustable LED pattern, and a reaction-style mini game. |
 | [ex8-seven-segment-display](ex8-seven-segment-display/) | Driving a 4-digit multiplexed 7-segment display: static digits, scrolling text, and a loadable up/down counter. |
+
+The first, second and fifth experiments of the course (breadboard labs with TTL ICs: gates, BCD-to-7-segment decoding and a 4-bit adder, latches/flip-flops/counters) have no source code; they are summarised in [docs/ic-labs.md](docs/ic-labs.md). A full write-up of the whole lab path is in the [final report](report/main.pdf) (LaTeX source in `report/`).
 
 `constraints/` holds the Vivado XDC pin files shared by the exercises. [docs/course-map.md](docs/course-map.md) maps every lab-manual experiment to the code here (including the ones with no code).
 

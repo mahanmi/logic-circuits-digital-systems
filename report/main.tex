@@ -1,0 +1,330 @@
+%  Final report (English). Compile from this folder: xelatex -shell-escape main.tex (twice)
+
+\documentclass[a4paper,11pt]{article}
+
+% -------------------- Assignment Info --------------------
+\newcommand{\StudentName}{Mahan Majlesi}
+\newcommand{\StudentID}{402170516}
+\newcommand{\CourseName}{Logic Circuits \& Digital Systems (25-743)}
+\newcommand{\CourseProfessor}{Dr. Shabany}
+\newcommand{\AssignmentTitle}{Final Report}
+\newcommand{\AssignmentDate}{\today}
+\newcommand{\University}{Sharif University of Technology}
+\newcommand{\Department}{Department of Electrical Engineering}
+
+% -------------------- Packages --------------------
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{amssymb,amsmath}
+\usepackage{graphicx}
+\usepackage[margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage[colorlinks,linkcolor=blue,urlcolor=blue]{hyperref}
+\usepackage[cache=false]{minted}
+
+\linespread{1.15}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=0.2em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.3}
+
+\setminted{fontsize=\footnotesize,frame=lines,framesep=6pt,breaklines,style=friendly,bgcolor=black!3}
+
+% -------------------- Look --------------------
+\definecolor{accent}{HTML}{1F4E79}
+\titleformat{\section}{\large\bfseries\color{accent}}{}{0pt}{}[\vspace{-0.9em}{\color{accent}\rule{\linewidth}{0.6pt}}]
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.6em}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.3em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Logic Circuits \& Digital Systems}
+\fancyhead[R]{\small \StudentName\ -- \StudentID}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+
+\newcommand{\AssignmentHeader}{%
+  \thispagestyle{empty}%
+  \begin{minipage}[c]{0.15\linewidth}
+    \includegraphics[width=\linewidth]{logo.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.8\linewidth}
+    {\small \University\ -- \Department}\\[0.2em]
+    {\Large\bfseries\color{accent} \AssignmentTitle}\\[0.3em]
+    \begin{tabular}{@{}ll@{\hspace{2em}}ll@{}}
+      Name: & \textbf{\StudentName} & Student ID: & \textbf{\StudentID}\\
+      Course: & \textbf{\CourseName} & Instructor: & \textbf{\CourseProfessor}\\
+      Semester: & Fall 2024--2025 & Date: & \AssignmentDate \\
+    \end{tabular}
+  \end{minipage}
+  \par\vspace{0.5em}{\color{accent}\rule{\linewidth}{1.2pt}}\par\vspace{0.5em}%
+}
+
+\begin{document}
+\AssignmentHeader
+
+\section{Overview and Roadmap}
+
+The lab ran alongside the lecture course. It started with breadboard work on TTL integrated circuits (gates, encoders/decoders, flip-flops) and moved to describing the same ideas in Verilog and running them on an FPGA board. This report follows that path experiment by experiment. The code lives in the repository \url{https://github.com/mahanmi/logic-circuits-digital-systems}; the descriptions of the lab tasks are paraphrased from the lab manual, which is not included in the repository.
+
+\textbf{Numbering.} The manual used for this report is the 1405 edition, which numbers the experiments 1--10. My code folders follow my own numbering, which matches the manual for experiments 3 and 4 and is one lower from experiment 6 on (folder \code{EX7} = manual experiment 6, \code{EX8} = experiment 7). The report uses the manual's numbers and names the folder in each section.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}c l >{\scriptsize}l Y l@{}}
+\toprule
+Exp. & Platform & Folder & Topic & Period\textsuperscript{*} \\
+\midrule
+1 & Breadboard & -- & Logic gates, combinational circuits, NAND-only design & -- \\
+2 & Breadboard & -- & BCD-to-7-segment decoding, 2-digit display, 4-bit adder & -- \\
+3 & FPGA & ex3-basic-logic & First Verilog designs: gate circuit, logic function, adders, mux logic, priority encoder & Oct--Nov 2024 \\
+4 & FPGA & ex4-combinational-design & 7-segment decoder, adders, signed add/subtract, Hamming code, double-error detection & Nov 2024 \\
+5 & Breadboard & -- & Latches, flip-flops, counters, shift register & -- \\
+6 & FPGA & ex7-clocking-and-led-patterns & Clock division, LED patterns, mini game FSM & Dec 2024 \\
+7 & FPGA & ex8-seven-segment-display & Multiplexed 4-digit 7-segment display, ID display, timer & Dec 2024 \\
+8--10 & Zynq, HDMI & -- & Hardware--software co-design, BRAM, HDMI (the last two optional) & not covered \\
+\bottomrule
+\end{tabularx}
+\end{center}
+{\footnotesize \textsuperscript{*}Approximate, taken from the modification dates of my source files; the breadboard labs left no files.}
+
+The path in one sentence: from single gates, to combinational blocks (adders, encoders, error-correcting codes) first on a breadboard and then in Verilog, to storage elements and counters, and finally to clocked designs that drive real peripherals (LEDs and a multiplexed display).
+
+\section{Tools and Setup}
+\begin{itemize}
+  \item \textbf{Breadboard labs:} 5~V supply, multimeter, function generator and oscilloscope; ICs 7404, 7408, 7432, 7400, 7486, 7448/74LS48, 74LS74, 74LS164, 74LS148, 74LS161 as the lab text requires; 220~$\Omega$ resistors with LEDs; a 4-bit full-adder module and a keyboard module. The pre-lab circuits were simulated in Proteus.
+  \item \textbf{FPGA labs:} Zynq-7000 lab board (AXPZ7010) with an extension board (8 DIP switches, 2 push buttons, 10 LEDs, a 4-digit 7-segment display), 50~MHz clock on the programmable-logic side (pin U18). Push buttons read 0 when pressed. Verilog, Xilinx Vivado (the manual lists version 2019.1); pin files are in \code{constraints/}.
+  \item \textbf{Simulation of the code in this repository:} Icarus Verilog (\code{iverilog -g2012}). The testbenches were written while preparing the repository; no design here was re-synthesised or run on a board for the report.
+\end{itemize}
+
+\section{Part I -- Breadboard Labs with ICs}
+These three labs were done on a breadboard. No schematics, measurements or photos were kept in the repository, so this part describes what each lab specifies and what it teaches; it makes no claims about measured values.
+
+\subsection{Experiment 1 -- Logic Gates and Simple Combinational Circuits}
+\textbf{Goal.} Get to know basic gates and the lab instruments, and analyse small combinational circuits.
+
+\textbf{Tasks.}
+\begin{itemize}
+  \item \emph{Instruments (not graded).} Multimeter, oscilloscope, function generator and power supply.
+  \item \emph{7404 inverter.} Power the IC with 5~V, drive one gate with logic 0 and 1, show input and output on LEDs (with 220~$\Omega$ series resistors) and measure the output voltage with the multimeter. Repeat with the Dig Inverter module (a small PCB that protects the 7404 against reversed or excessive supply) powered from 9~V and compare the results.
+  \item \emph{Voltage transfer characteristic.} Sweep the gate input from 0 to 5~V with a 5~k$\Omega$ potentiometer, measure the output (more points where it changes quickly), plot it and read off the voltage ranges that count as logic 0 and logic 1; compare them with the datasheet.
+  \item \emph{7408 AND.} Apply all input combinations to one gate, record the truth table and compare it with the expected one.
+  \item \emph{Combinational circuit.} Build a given circuit from 7404, 7408 and 7432 (OR) and fill in its truth table for all inputs.
+  \item \emph{7486 XOR.} Build a given two-output circuit from XOR gates, observe its outputs for different inputs and say what the circuit is useful for.
+  \item \emph{NAND-only design.} Minimise $f(A,B,C,D)=\sum m(0,2,4,5,8,10,12,13)$ treating the number of NAND gates as the cost, build it with 7400 chips and check it.
+  \item \emph{Optional: ring oscillator.} Close five inverters from a 7404 into a ring, measure the oscillation period on the oscilloscope and derive the gate's propagation delay; compare with the datasheet.
+\end{itemize}
+
+\textbf{Worked example for the NAND-only task} (derived for this report, not from lab records). From the Karnaugh map, $f=\bar B\bar D+B\bar C$ ($A$ is a don't-care). With NAND gates only, $f=\overline{\overline{\bar B\bar D}\cdot\overline{B\bar C}}$, which needs three inverters (each a NAND with tied inputs for $\bar B$, $\bar C$, $\bar D$) and three NAND gates: six gates, i.e.\ two 7400 chips. I checked it against the minterm list exhaustively. The same function returns in Experiment 3 on the FPGA, where the tool does the minimisation (\code{sop\_function.v}).
+
+\textbf{What it teaches.} Real gates have voltage thresholds rather than ideal 0/1 levels, LEDs need current-limiting resistors, and gate count is a design cost; propagation delay is a physical quantity.
+
+\subsection{Experiment 2 -- BCD-to-7-Segment Decoding and a 4-bit Adder}
+\textbf{Goal.} Use decoder ICs to drive 7-segment displays and combine gates into an arithmetic block.
+
+\textbf{Pre-lab.} Simulate in Proteus: the 7-segment decoder circuit of part 1, and a 4-bit full adder built from AND, OR and XOR gates, checking the sum for various inputs.
+
+\textbf{Tasks.}
+\begin{itemize}
+  \item \emph{74LS48 decoder.} Connect the BCD-to-7-segment decoder to a common-cathode display (a resistor on each segment), apply inputs 0000--1111 and observe the display. Then tie ripple-blanking input RBI low, watch inputs 0000--1001, note the ripple-blanking output RBO in a table and work out what RBI/RBO are for.
+  \item \emph{BI and LT pins.} Drive BI (blanking input) low and observe the display, decide whether it is active-low and what it is for; do the same for the lamp-test pin LT.
+  \item \emph{Two-digit display.} With two 74LS48 and two displays, build a 2-digit display that blanks the tens digit when the number has a single digit (09 shown as 9). This is the RBI/RBO chaining from the previous step.
+  \item \emph{4-bit adder from gates.} Build a 4-bit full adder from two 7408 (AND), two 7486 (XOR) and an OR chip, feed it two numbers whose sum can be shown on one digit and display the result through the 7448 and a 7-segment.
+  \item \emph{Adder module.} Repeat with the provided 4-bit full-adder module and compare.
+\end{itemize}
+\textbf{What it teaches.} Decoder blanking inputs allow cascaded displays without leading zeros; a full adder is two half adders plus an OR, which is exactly the structure reused in Verilog in Experiments 3 and 4.
+
+\subsection{Experiment 5 -- Flip-Flops, Counters and Shift Registers}
+\textbf{Goal.} Build storage elements from gates and use counter and shift-register ICs. All circuits are clocked at 10~kHz in the lab.
+
+\textbf{Pre-lab (Proteus).}
+\begin{enumerate}[nosep]
+  \item An SR latch from NOR gates.
+  \item The same latch gated with two AND gates.
+  \item A D latch from the gated SR latch.
+  \item A negative-edge-triggered D flip-flop from two D latches; what changes in it to generate the two clock-derived signals $x$ and $y$ shown in the manual.
+  \item With a 74LS161 and gates: a counter that counts 0 to 11, then holds; a synchronous reset loads binary 13 and counting continues to 11 again.
+  \item With a 74LS161 and gates: a BCD counter shown on a 7-segment display, one of whose outputs runs at $0.1\,f_{clk}$ and is viewed on the oscilloscope.
+\end{enumerate}
+\textbf{Lab tasks.} Build the SR latch and explain the output when $R=S=1$; build the gated version and say whether it is edge-sensitive; regenerate $x$ and $y$ with a 74LS74; build a 3-bit counter running 1 to 7 with a 74LS164 shift register in a ring (one 1 and seven 0s) and a 74LS148 8-to-3 encoder, observed on LEDs at 1~Hz.
+
+\textbf{What it teaches.} A latch is level-sensitive and a flip-flop is edge-sensitive; two latches make a flip-flop; a one-hot ring counter plus an encoder gives a binary count; a counter divides frequency. These ideas come back in the Verilog clock dividers of Experiments 6 and 7.
+
+\section{Part II -- FPGA Labs}
+All FPGA designs were written in Verilog and target the board described above. For each experiment I list the manual part, what my code does, and how it was checked. Mapping tables with every file are in each folder's \code{docs/manual-map.md}. \textbf{Files in \code{src/completed/} and all testbenches were added while preparing the repository}, to cover manual parts that had no working code; they are not part of what I submitted during the semester.
+
+\subsection{Experiment 3 -- First Verilog Designs (folder \texttt{ex3-basic-logic})}
+\textbf{Goal.} First use of Vivado: describe small circuits with continuous assignments, simulate, synthesise, implement and test them with the four push buttons (inputs) and LEDs (outputs).
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}c Y l@{}}
+\toprule
+Part & Task & Code \\
+\midrule
+1 & Gate circuit: $LED_1=(b_0|b_1)\oplus(b_2\&b_3)$, $LED_0=b_2\&b_3$ & \code{src/first.v} \\
+2 & Function $\sum m(0,2,4,5,8,10,12,13)$, no manual optimisation; inspect schematics & \code{src/completed/sop\_function.v} \\
+3 & Half adder, then full adder from two half adders (also via block design) & \code{src/second.v} \\
+4 & $F=CAB+C(A+B)$ with multiplexers only (\code{?:}) & \code{src/completed/mux\_function.v} \\
+5 & Priority encoder, 4 keys $\to$ largest pressed number on 3 LEDs & \code{src/completed/priority\_encoder.v} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Implementation notes.}
+\begin{itemize}
+  \item Board buttons read 0 when pressed, so my original files invert them first. The completed files follow the manual literally for parts 1, 2, 4 and invert only in the priority encoder, where ``pressed'' matters.
+  \item Part 3 (\code{second.v}) is a hierarchical design: \code{half\_adder} (\code{s = a\^{}b}, \code{c = a\&b}) instantiated twice, with the carries ORed. The block-design variant of the manual is a GUI step and has no source file.
+  \item Part 4: because $CAB+C(A+B)=C(A+B)$, the multiplexer form is $F = C\ ?\ (A\ ?\ 1 : B) : 0$.
+  \item Part 5: my original \code{fifth.v} used a 2-bit code (0--3), so ``no key'' and ``key 1'' were indistinguishable; the completed version outputs 0--4 on three LEDs as the manual asks.
+  \item The folder also contains bonus designs from the same period (\code{src/bonus}: a 2$\times$2-bit multiplier with a case table and a small ALU) that use the DIP-switch and 7-segment board of Experiment 4. Two unfinished attempts that did not parse were removed.
+\end{itemize}
+
+\textbf{Verification.} \code{tb/tb\_ex3.v} checks the four modules exhaustively over all 16 button combinations (PASS).
+
+\inputminted[linenos]{verilog}{../ex3-basic-logic/src/first.v}
+\inputminted[linenos]{verilog}{../ex3-basic-logic/src/second.v}
+\inputminted[linenos]{verilog}{../ex3-basic-logic/src/completed/sop_function.v}
+\inputminted[linenos]{verilog}{../ex3-basic-logic/src/completed/mux_function.v}
+\inputminted[linenos]{verilog}{../ex3-basic-logic/src/completed/priority_encoder.v}
+
+\newpage
+\subsection{Experiment 4 -- Combinational Design on the FPGA (folder \texttt{ex4-combinational-design})}
+\textbf{Goal.} Larger combinational designs using the DIP switches as inputs and the LEDs and 7-segment display as outputs. Every file defines its own \code{top\_module}; all use the lab-provided \code{Hex\_to\_7\_seg} decoder (hex 0--F, active-low segments) without modification.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}c Y l@{}}
+\toprule
+Part & Task & Code \\
+\midrule
+1 & 4-bit DIP value as a hex digit on digit 0 & \code{first.v} \\
+2 & 3-bit unsigned adder from half/full adders, result on digit 3 & \code{second.v} \\
+3 & 4-bit signed add/subtract, overflow, sign-magnitude output & \code{third.v} \\
+4 & Hamming(7,4) encoder & \code{fourth.v} \\
+5 & Hamming decoder: correct one error, show error position & \code{fifth.v} \\
+6 & Transmission line (noise XOR) between encoder and decoder & \code{sixth.v} \\
+7 (bonus) & Detect double errors (``E'' on the display) & \code{seventh.v} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Design notes.}
+\begin{itemize}
+  \item \emph{Adders.} A \code{full\_adder} built from two \code{half\_adder} modules is chained into a ripple-carry adder. For subtraction, \code{third.v} complements $B$ and adds one when the operation button is pressed; overflow is the XOR of the carries into and out of the sign bit; the result is converted to sign-magnitude for the display.
+  \item \emph{Hamming(7,4).} Code-word positions 1--7 hold $p_1,p_2,d_1,p_4,d_2,d_3,d_4$, with $p_1=d_1\oplus d_2\oplus d_4$, $p_2=d_1\oplus d_3\oplus d_4$, $p_4=d_2\oplus d_3\oplus d_4$. The decoder recomputes the three parity checks; the 3-bit syndrome is the 1-based position of a single flipped bit (0 = no error). If the position is a data bit it is complemented, otherwise the data is left alone.
+  \item \emph{Transmission line.} Seven ``noise'' bits (three DIP switches and the four push buttons, inverted because the buttons are active-low) are XORed into the code word, so pressing a button flips one bit in transit while the decoded data stays unchanged.
+  \item \emph{Double-error detection.} \code{seventh.v} adds an overall parity bit (8-bit code). A non-zero syndrome with an overall parity that still checks means two errors: the data cannot be corrected, so ``E'' is displayed and all data LEDs light.
+\end{itemize}
+
+\textbf{Verification.} \code{tb\_hamming\_encoder.v} compares the encoder against the parity equations for all 16 data values (PASS); \code{tb\_hamming\_decoder.v} injects every single-bit error (and no error) into every code word and checks the corrected data and the displayed position (128 cases, PASS).
+
+\textbf{Deviations from the manual (found while mapping).} \code{third.v} shows the sign on the decimal point instead of LED~10; \code{fifth.v} never drives \code{dig}, so which digit lights is undefined; \code{seventh.v} shows ``E'' on one digit instead of two and assigns \code{dig} in two modules (multiple drivers, which Vivado rejects).
+
+\inputminted[linenos]{verilog}{../ex4-combinational-design/src/fourth.v}
+\inputminted[linenos]{verilog}{../ex4-combinational-design/src/fifth.v}
+
+\newpage
+\subsection{Experiment 6 -- Sequential Circuits and Clock Division (folder \texttt{ex7-clocking-and-led-patterns})}
+\textbf{Goal.} First clocked designs on the 50~MHz board clock: counters as time bases, one-hot LED patterns, push-button control and a small game FSM. Pins: \code{constraints/constraint.xdc} (buttons, LEDs) and \code{constraints/clock.xdc}.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l Y l@{}}
+\toprule
+Item & Task & Code \\
+\midrule
+Pre-lab 1 & Clock frequency; clocks for 2~s; bits needed & $50\,\text{MHz}\Rightarrow 10^8$ clocks $\Rightarrow$ 27 bits \\
+Pre-lab 2 & Toggle an LED every clock & \code{src/1st.v} \\
+Pre-lab 3 & \code{LEDBlinkPL}: toggle every 2~s & \code{src/2nd.v}, \code{completed/LEDBlinkPL.v} \\
+Pre-lab 4 & \code{LED\_flow}: 10-state LED flow at 2~Hz, buttons halve/double speed & \code{src/3rd.v}, \code{completed/LED\_flow.v} \\
+Pre-lab 5 & \code{freq\_converter}: modes 0--3 $\to$ 4, 6, 8, 10~Hz & \code{src/freq\_converter.v}, \code{completed/freq\_converter.v} \\
+Pre-lab 6 & \code{miniGame} FSM using \code{freq\_converter} & \code{src/mini.v}, \code{completed/miniGame.v} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Design notes.}
+\begin{itemize}
+  \item \emph{Time base.} A counter compared with a constant toggles an output; $2\,\text{s}\times 50\,\text{MHz}=10^8<2^{27}$. My \code{2nd.v} counts to 10, which is the shortened value the manual suggests for simulation; the completed module has $10^8$ as its default and the testbench overrides it.
+  \item \emph{Frequency converter.} \code{out\_clk} toggles every $f_{clk}/(2f)$ input clocks (6{,}250{,}000 / 4{,}166{,}667 / 3{,}125{,}000 / 2{,}500{,}000 for 4/6/8/10~Hz). My original thresholds (12.5~M $\ldots$ 5~M) give those frequencies only for a 100~MHz clock.
+  \item \emph{LED flow.} Ten states: LED[4] lights first, the bar fills toward LED[0], then empties from the LED[4] side. Buttons are synchronised, edge-detected and change the period between $\frac{1}{16}$ and 16 times the base value. My \code{3rd.v} runs the pattern mirrored and declares its frequency register one bit wide, so the large constants are truncated.
+  \item \emph{Mini game.} A lit LED sweeps across five LEDs; pressing the button while the middle LED is lit raises the level (a faster clock via \code{mode}), a miss returns to level~1, and clearing the third level lights all LEDs until reset. The FSM has states 0--4 (LED position) and 5 (won). My earlier two versions differ: one treated the reset as active-high (so the game never left reset) and drove one register from two \code{always} blocks, so I dropped it; the other (\code{mini.v}) counts four levels and holds the win pattern for one tick.
+\end{itemize}
+
+\textbf{Verification.} \code{tb\_ex7.v} (shortened parameters): blink toggle count, half-periods for all four modes, the 50~MHz divider values, LED pattern order, the speed buttons, and a complete game with a hit, a miss, a win and a reset (PASS).
+
+\inputminted[linenos]{verilog}{../ex7-clocking-and-led-patterns/src/completed/freq_converter.v}
+\inputminted[linenos]{verilog}{../ex7-clocking-and-led-patterns/src/completed/LED_flow.v}
+\inputminted[linenos]{verilog}{../ex7-clocking-and-led-patterns/src/completed/miniGame.v}
+
+\newpage
+\subsection{Experiment 7 -- Multi-Digit 7-Segment Controller (folder \texttt{ex8-seven-segment-display})}
+\textbf{Goal.} The four digits share the segment lines, so only one digit can be lit at a time. A state machine selects each digit in turn every few milliseconds and persistence of vision makes them look steady. \code{dig[0]} is the right-most digit, \code{dig} is active-high and the segments are active-low.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}c Y l@{}}
+\toprule
+Part & Task & Code \\
+\midrule
+3.1 & Four equal digits & \code{first.v} \\
+3.2 & Student ID, one digit at a time, looping & \code{second.v} \\
+3.3 & Fixed four-digit number with different digits & \code{third.v} (\texttt{b00b}) \\
+3.4 & A digit moving across the displays & \code{fourth.v}, \code{completed/moving\_digit.v} \\
+3.5 & Student ID scrolling across all four digits & \code{fifth.v} \\
+3.6 & Timer from \code{clocking\_wizard} + chained \code{counter} modules & \code{sixth.v}, \code{completed/timer.v} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Design notes.}
+\begin{itemize}
+  \item \emph{Multiplexer.} \code{Char\_raghami} (in \code{fifth.v}, \code{sixth.v}) cycles \code{dig} through 0001, 0010, 0100, 1000 every 250{,}000 clocks (5~ms at 50~MHz) and feeds the matching hex digit to the decoder.
+  \item \emph{ID display and scroll.} A state register steps through the digits of the student ID once per half second or second. In \code{second.v} the wrap-around is broken: \code{digit <= 0} is overridden by \code{digit <= digit + 1}, so ``E'' is shown for about 3.5~s between loops. In \code{fifth.v} every window of four digits is displayed reversed (the first reads 1204 instead of 4021) because digit~1 is the right-most display.
+  \item \emph{Timer (manual structure).} \code{clocking\_wizard} divides 50~MHz to 10~Hz (toggle every 2{,}500{,}000 clocks). \code{counter \#(N)} counts 0 to $N$ when \code{enable} is high and raises \code{done} when it equals $N$; four instances chain \code{done} to the next \code{enable}: tenths ($N=9$), seconds ($N=9$), tens of seconds ($N=5$), minutes ($N=9$). A separate \code{seg\_mux} switches digits every 100{,}000 clocks (2~ms). My own \code{sixth.v} is a different design (decimal up/down counter loaded from the DIP switches, with a pause button).
+  \item \emph{Moving digit.} \code{moving\_digit.v} rotates the last digit of the ID (6) across the four positions, one step per second; the direction is a parameter because the manual's wording is ambiguous.
+\end{itemize}
+
+\textbf{Verification.} \code{tb\_timer.v} runs the timer with a fast clock through the 9:59.9 $\to$ 0:00.0 wrap, comparing the counters with the elapsed time and every multiplexed digit with the decoder (PASS). \code{tb\_moving\_digit.v} checks the rotation in both directions (PASS).
+
+\inputminted[linenos]{verilog}{../ex8-seven-segment-display/src/completed/timer.v}
+\inputminted[linenos]{verilog}{../ex8-seven-segment-display/src/completed/moving_digit.v}
+
+\section{Verification Summary}
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+Testbench & Covers & Result \\
+\midrule
+\code{ex3-basic-logic/tb/tb\_ex3.v} & \code{first.v}, 3 completed modules, 16 inputs each & PASS \\
+\code{ex4-combinational-design/tb/tb\_hamming\_encoder.v} & \code{fourth.v}, 16 data values & PASS \\
+\code{ex4-combinational-design/tb/tb\_hamming\_decoder.v} & \code{fifth.v}, 128 error cases & PASS \\
+\code{ex7-clocking-and-led-patterns/tb/tb\_ex7.v} & 4 completed modules, shortened parameters & PASS \\
+\code{ex8-seven-segment-display/tb/tb\_timer.v} & timer incl.\ wrap, multiplexer & PASS \\
+\code{ex8-seven-segment-display/tb/tb\_moving\_digit.v} & both directions & PASS \\
+\bottomrule
+\end{tabular}
+\end{center}
+All runs use Icarus Verilog. The remaining original files were checked by reading, not simulated, and nothing was synthesised or run on a board for this report.
+
+\section{Reflections}
+\begin{itemize}
+  \item \textbf{Polarity matters.} Buttons read 0 when pressed, segments are active-low and digit selects are active-high; most early mistakes were polarity or reset-sense errors.
+  \item \textbf{Know the clock.} Constants copied from another clock frequency (100~MHz instead of 50~MHz) silently give half the expected speed; deriving counts from the clock frequency and keeping them as parameters makes designs testable in simulation.
+  \item \textbf{One driver per signal, one block per register.} Several of my first versions assigned a register in two places; this simulates but does not synthesise.
+  \item \textbf{Bit widths.} A one-bit \code{frequency} register silently truncated large constants.
+  \item \textbf{The same ideas, twice.} Gates, the full adder (two half adders), counters and shift-register-based sequencing were first built from ICs and then re-described in Verilog; moving between the two views made the hardware meaning of the code concrete.
+  \item \textbf{Not covered.} Experiments 8--10 (hardware--software co-design on the Zynq, BRAM and HDMI) are not part of this work.
+\end{itemize}
+
+\end{document}

@@ -52,3 +52,10 @@ DVEfiles/
 .idea/
 *.swp
 *~
+
+# LaTeX build files (report/)
+*.aux
+*.log
+*.out
+*.toc
+_minted*/
