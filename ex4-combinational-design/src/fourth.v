@@ -11,7 +11,7 @@ module top_module (
     e,
     f,
     g
-);  //103 rahimi
+);
 
   wire [3:0] x = Dip[3:0];
 
